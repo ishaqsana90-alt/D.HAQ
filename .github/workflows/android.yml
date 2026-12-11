@@ -34,6 +34,23 @@ jobs:
           unzip -q TeachingCommunity-Android-Project.zip -d extracted
           cp -a extracted/TeachingCommunity/. .
 
+      - name: Add Firebase Messaging dependencies
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          marker = "dependencies {"
+          addition = '''
+              implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+              implementation("com.google.firebase:firebase-messaging")
+          '''
+          if marker not in s:
+              raise SystemExit("Could not find dependencies block")
+          s = s.replace(marker, marker + addition, 1)
+          p.write_text(s)
+          PY
+
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
